@@ -1,0 +1,21 @@
+=== Stress Prediction: Neural Network ===
+Best CV Macro F1: 0.411
+Best Params: {'clf__alpha': 0.01, 'clf__hidden_layer_sizes': (64, 32), 'clf__learning_rate_init': 0.005}
+Test Accuracy: 0.3871
+Test Precision (Macro): 0.3815
+Test Recall (Macro): 0.3291
+Test Macro F1: 0.322
+Test Weighted F1: 0.4301
+Test Balanced Accuracy: 0.3291
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         Low       0.63      0.43      0.51        44
+    Moderate       0.11      0.33      0.17         9
+        High       0.40      0.22      0.29         9
+
+    accuracy                           0.39        62
+   macro avg       0.38      0.33      0.32        62
+weighted avg       0.52      0.39      0.43        62
+

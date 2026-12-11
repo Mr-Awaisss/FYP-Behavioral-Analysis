@@ -1,0 +1,21 @@
+=== Confidence Prediction: Neural Network ===
+Best CV Macro F1: 0.3249
+Best Params: {'clf__alpha': 0.001, 'clf__hidden_layer_sizes': (32, 16), 'clf__learning_rate_init': 0.005}
+Test Accuracy: 0.6667
+Test Precision (Macro): 0.6361
+Test Recall (Macro): 0.5684
+Test Macro F1: 0.5846
+Test Weighted F1: 0.6565
+Test Balanced Accuracy: 0.5684
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         Low       0.71      0.38      0.50        13
+    Moderate       0.47      0.50      0.48        14
+        High       0.73      0.82      0.77        39
+
+    accuracy                           0.67        66
+   macro avg       0.64      0.57      0.58        66
+weighted avg       0.67      0.67      0.66        66
+

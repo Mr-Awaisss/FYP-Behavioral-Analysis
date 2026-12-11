@@ -1,0 +1,21 @@
+=== Stress Prediction: SVM ===
+Best CV Macro F1: 0.3846
+Best Params: {'clf__C': 5.0, 'clf__class_weight': None, 'clf__gamma': 'scale', 'clf__kernel': 'linear'}
+Test Accuracy: 0.6935
+Test Precision (Macro): 0.235
+Test Recall (Macro): 0.3258
+Test Macro F1: 0.273
+Test Weighted F1: 0.5813
+Test Balanced Accuracy: 0.3258
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         Low       0.70      0.98      0.82        44
+    Moderate       0.00      0.00      0.00         9
+        High       0.00      0.00      0.00         9
+
+    accuracy                           0.69        62
+   macro avg       0.23      0.33      0.27        62
+weighted avg       0.50      0.69      0.58        62
+

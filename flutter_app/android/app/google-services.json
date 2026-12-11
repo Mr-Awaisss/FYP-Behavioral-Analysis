@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "838230723656",
+    "project_id": "fyp--project",
+    "storage_bucket": "fyp--project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:838230723656:android:21a38b33ada434aec6dc7d",
+        "android_client_info": {
+          "package_name": "com.cuilahore.fyp.keystroke_behavioral_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAa43xctvUP7IPB1IqtehuWFx7gXld_1cw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

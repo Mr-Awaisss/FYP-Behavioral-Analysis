@@ -1,0 +1,21 @@
+=== Stress Prediction: Random Forest ===
+Best CV Macro F1: 0.3973
+Best Params: {'clf__class_weight': 'balanced', 'clf__max_depth': 4, 'clf__min_samples_leaf': 3, 'clf__n_estimators': 100}
+Test Accuracy: 0.629
+Test Precision (Macro): 0.4486
+Test Recall (Macro): 0.3838
+Test Macro F1: 0.3977
+Test Weighted F1: 0.6102
+Test Balanced Accuracy: 0.3838
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         Low       0.73      0.82      0.77        44
+    Moderate       0.11      0.11      0.11         9
+        High       0.50      0.22      0.31         9
+
+    accuracy                           0.63        62
+   macro avg       0.45      0.38      0.40        62
+weighted avg       0.61      0.63      0.61        62
+

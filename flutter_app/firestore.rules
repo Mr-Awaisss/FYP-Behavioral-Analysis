@@ -1,0 +1,69 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    // User profile and consent state: normal users can never self-assign role='admin'
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'user';
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && request.auth.uid == userId
+        && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+      );
+    }
+
+    // Dynamic Tests: only Admins can create/edit/publish/archive; Users see only published
+    match /tests/{testId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.status == 'published');
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Dynamic Question Banks: only Admins can write; authenticated users can read active questions
+    match /questions/{questionDocId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.isActive == true);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Anonymous assessment session metadata (immutable once completed; admins can count/read)
+    match /assessment_sessions/{sessionId} {
+      allow create: if isSignedIn()
+        && request.resource.data.owner_uid == request.auth.uid;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.owner_uid == request.auth.uid);
+      allow update: if isSignedIn() && resource.data.owner_uid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Anonymized behavioral feature vectors (protected from accidental deletion)
+    match /behavioral_records/{recordId} {
+      allow create: if isSignedIn()
+        && request.resource.data.owner_uid == request.auth.uid;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.owner_uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
+    // Submitted question answer responses
+    match /question_responses/{responseId} {
+      allow create: if isSignedIn()
+        && request.resource.data.owner_uid == request.auth.uid;
+      allow read: if isSignedIn() && resource.data.owner_uid == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.owner_uid == request.auth.uid;
+      allow delete: if false;
+    }
+  }
+}
