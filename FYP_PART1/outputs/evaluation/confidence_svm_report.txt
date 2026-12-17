@@ -1,21 +1,21 @@
 === Confidence Prediction: SVM ===
-Best CV Macro F1: 0.3509
-Best Params: {'clf__C': 10.0, 'clf__class_weight': None, 'clf__gamma': 'scale', 'clf__kernel': 'linear'}
-Test Accuracy: 0.5909
-Test Precision (Macro): 0.4244
-Test Recall (Macro): 0.3675
-Test Macro F1: 0.33
-Test Weighted F1: 0.4865
-Test Balanced Accuracy: 0.3675
+Best CV Macro F1: 0.2892
+Best Params: {'clf__C': 1, 'clf__class_weight': 'balanced'}
+Test Accuracy: 0.3528
+Test Precision (Macro): 0.3603
+Test Recall (Macro): 0.3354
+Test Macro F1: 0.2725
+Test Weighted F1: 0.2808
+Test Balanced Accuracy: 0.3354
 
 Classification Report:
               precision    recall  f1-score   support
 
-         Low       0.67      0.15      0.25        13
-    Moderate       0.00      0.00      0.00        14
-        High       0.61      0.95      0.74        39
+         Low       0.42      0.10      0.16       536
+      Medium       0.31      0.12      0.17       531
+        High       0.35      0.79      0.49       597
 
-    accuracy                           0.59        66
-   macro avg       0.42      0.37      0.33        66
-weighted avg       0.49      0.59      0.49        66
+    accuracy                           0.35      1664
+   macro avg       0.36      0.34      0.27      1664
+weighted avg       0.36      0.35      0.28      1664
 

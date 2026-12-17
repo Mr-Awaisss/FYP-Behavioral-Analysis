@@ -8,21 +8,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from config import (
-    COMPARISON_OUTPUT_DIR,
-    EVAL_OUTPUT_DIR,
-    ORDINAL_3CLASS_NAMES,
-)
+from config import COMPARISON_OUTPUT_DIR
 
 
 def plot_confusion_matrix(
+    labels: list[str],
     cm: list[list[int]] | np.ndarray,
     title: str,
     save_path: Path,
 ) -> None:
     """Save a labeled confusion matrix heatmap."""
     save_path.parent.mkdir(parents=True, exist_ok=True)
-    labels = [ORDINAL_3CLASS_NAMES[i] for i in sorted(ORDINAL_3CLASS_NAMES.keys())]
+
     fig, ax = plt.subplots(figsize=(6, 5))
     sns.heatmap(
         np.array(cm),

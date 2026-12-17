@@ -58,7 +58,7 @@ class QuestionImportService {
     return [
       templateColumns.join(','),
       '101,"Describe a situation where you felt confident under time pressure.",confidence,Easy,open_ended,1,60,true',
-      '102,"How do you prioritize tasks when multiple deadlines overlap?",stress,Medium,scenario,2,90,true',
+      '102,"How do you prioritize tasks when multiple deadlines overlap?",confidence,Medium,scenario,2,90,true',
     ].join('\n');
   }
 

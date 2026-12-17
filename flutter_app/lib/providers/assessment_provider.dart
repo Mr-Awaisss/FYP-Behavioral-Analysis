@@ -206,8 +206,6 @@ class AssessmentProvider extends ChangeNotifier {
 
   Future<BehavioralFeatures> submitCurrentQuestion({
     required String finalAnswerText,
-    int? stressSelfReport,
-    int? confidenceSelfReport,
   }) async {
     final trimmed = finalAnswerText.trim();
     if (trimmed.isEmpty) {
@@ -227,12 +225,8 @@ class AssessmentProvider extends ChangeNotifier {
       question: currentQuestion,
       anonymousSessionId: session.anonymousSessionId,
       anonymousParticipantId: session.anonymousParticipantId,
-      finalAnswerLengthChars: finalAnswerText.length,
       testId: session.testId,
       testVersion: session.testVersion,
-      condition: session.condition,
-      stressSelfReport: stressSelfReport,
-      confidenceSelfReport: confidenceSelfReport,
     );
 
     _sessionRecords.add(features);

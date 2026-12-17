@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../models/test_model.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/assessment_provider.dart';
@@ -135,9 +136,30 @@ class _ManageTestsScreenState extends State<ManageTestsScreen> {
                                           ?.copyWith(fontWeight: FontWeight.bold),
                                     ),
                                   ),
-                                  Chip(
-                                    label: Text('${t.status.name.toUpperCase()} · v${t.version}'),
-                                    visualDensity: VisualDensity.compact,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: (t.isPublished
+                                              ? AppTheme.emeraldSuccess
+                                              : (t.isDraft
+                                                  ? AppTheme.warmAmber
+                                                  : AppTheme.slateMuted))
+                                          .withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '${t.status.name.toUpperCase()} · v${t.version}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: t.isPublished
+                                            ? AppTheme.emeraldSuccess
+                                            : (t.isDraft
+                                                ? AppTheme.warmAmber
+                                                : AppTheme.slateMuted),
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),

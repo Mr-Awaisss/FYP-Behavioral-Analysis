@@ -1,19 +1,20 @@
 """End-to-end execution script for FYP Part 1: EDA, Preprocessing, Training, Evaluation, and Saving."""
 
+import hashlib
 import json
 from datetime import datetime, timezone
 import joblib
+import sklearn
 import pandas as pd
 
 from config import (
-    BEHAVIORAL_FEATURES,
+    FEATURES, FILES, GROUP_COL,
     COMPARISON_OUTPUT_DIR,
     CONFIDENCE_MODELS_DIR,
     EVAL_OUTPUT_DIR,
-    ORDINAL_3CLASS_NAMES,
+    LABELS,
     RANDOM_STATE,
-    REPORTS_OUTPUT_DIR,
-    STRESS_MODELS_DIR,
+    TARGET_CONFIDENCE,
 )
 from src.data.eda import run_eda
 from src.data.load_data import load_raw_dataset
@@ -22,11 +23,10 @@ from src.evaluation.visualization import (
     plot_feature_importance,
     plot_model_comparison,
 )
-from src.models.balanced_random_forest import train_balanced_random_forest
-from src.models.neural_network import train_neural_network
 from src.models.random_forest import train_random_forest
+from src.models.svm import train_svm
 from src.preprocessing.clean_data import save_processed_splits
-from src.preprocessing.feature_engineering import ALL_MODEL_FEATURES
+
 
 
 def _run_task(
@@ -36,12 +36,12 @@ def _run_task(
     target_col: str,
     model_dir,
 ) -> tuple[pd.DataFrame, dict]:
-    """Train the top 3 empirical models (RF, Balanced RF, Neural Network) for a target task."""
+    """Train RF and SVM for a single target task, evaluate, plot, and save best."""
     model_dir.mkdir(parents=True, exist_ok=True)
     EVAL_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     COMPARISON_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    trainers = [train_random_forest, train_balanced_random_forest, train_neural_network]
+    trainers = [train_random_forest, train_svm]
     results = []
     best_result = None
     best_score = -1.0
@@ -53,7 +53,7 @@ def _run_task(
         task_slug = task_label.lower()
 
         plot_confusion_matrix(
-            m["confusion_matrix"],
+            list(LABELS[target_col].values()), m["confusion_matrix"],
             title=f"{task_label} Prediction — {res['model_name']} Confusion Matrix",
             save_path=EVAL_OUTPUT_DIR / f"{task_slug}_{slug}_cm.png",
         )
@@ -91,29 +91,42 @@ def _run_task(
             "best_params": str(res["best_params"]),
         })
 
-        # Select best model by Macro F1 (tie-broken by Balanced Accuracy)
-        score = m["macro_f1"] + 0.001 * m["balanced_accuracy"]
+        # Select the winning model by cross-validated Macro F1 (not raw accuracy)
+        score = res["cv_best_macro_f1"]
         if score > best_score:
             best_score = score
             best_result = res
 
+    # Save comparison table and bar chart across both models
     results_df = pd.DataFrame(results)
     results_df.to_csv(COMPARISON_OUTPUT_DIR / f"{task_label.lower()}_comparison.csv", index=False)
     plot_model_comparison(results_df, task_label)
 
-    # Save best model + metadata
+    # Persist the best sklearn Pipeline (.joblib) and evaluation metadata (.json)
     best_path = model_dir / f"best_{task_label.lower()}_model.joblib"
+    if best_result["model_name"] == "SVM":
+        best_result["estimator"].set_params(clf__probability=True).fit(
+            train_df[FEATURES[target_col]], train_df[target_col]
+        )
     joblib.dump(best_result["estimator"], best_path)
 
     metadata = {
         "task": task_label,
+        "dataset": FILES[target_col].name,
+        "sha256": hashlib.sha256(FILES[target_col].read_bytes()).hexdigest(),
+        "train_rows": len(train_df),
+        "sklearn_version": sklearn.__version__,
+        "train_participants": train_df[GROUP_COL].nunique(),
+        "test_rows": len(test_df),
+        "test_participants": test_df[GROUP_COL].nunique(),
         "best_model_name": best_result["model_name"],
         "best_params": {k: str(v) for k, v in best_result["best_params"].items()},
         "cv_best_macro_f1": best_result["cv_best_macro_f1"],
         "test_metrics": {k: v for k, v in best_result["test_metrics"].items() if k != "classification_report"},
-        "raw_input_features": BEHAVIORAL_FEATURES,
-        "all_model_features": ALL_MODEL_FEATURES,
-        "label_mapping": ORDINAL_3CLASS_NAMES,
+        "target": target_col,
+        "raw_input_features": FEATURES[target_col],
+        "all_model_features": FEATURES[target_col],
+        "label_mapping": LABELS[target_col],
         "random_state": RANDOM_STATE,
         "saved_at_utc": datetime.now(timezone.utc).isoformat(),
     }
@@ -122,35 +135,23 @@ def _run_task(
 
 
 def main() -> None:
-    print("[1/4] Running Exploratory Data Analysis...")
-    run_eda()
-
-    print("[2/4] Preprocessing & Participant-Independent Splitting...")
-    raw_df = load_raw_dataset()
-    splits = save_processed_splits(raw_df)
-
-    stress_train = pd.read_csv(splits["stress_train"])
-    stress_test = pd.read_csv(splits["stress_test"])
-    conf_train = pd.read_csv(splits["confidence_train"])
-    conf_test = pd.read_csv(splits["confidence_test"])
-
-    print("[3/4] Training & Evaluating Stress Prediction Models (RF, SVM, NN)...")
-    stress_df, stress_meta = _run_task(
-        "Stress", stress_train, stress_test, "stress_3class", STRESS_MODELS_DIR
-    )
-
-    print("[4/4] Training & Evaluating Confidence Prediction Models (RF, SVM, NN)...")
-    conf_df, conf_meta = _run_task(
-        "Confidence", conf_train, conf_test, "confidence_3class", CONFIDENCE_MODELS_DIR
-    )
-
-    print("\n=== STRESS PREDICTION COMPARISON ===")
-    print(stress_df[["model", "accuracy", "precision_macro", "recall_macro", "macro_f1", "balanced_accuracy"]].to_string(index=False))
-    print(f"Best Stress Model: {stress_meta['best_model_name']}")
-
-    print("\n=== CONFIDENCE PREDICTION COMPARISON ===")
-    print(conf_df[["model", "accuracy", "precision_macro", "recall_macro", "macro_f1", "balanced_accuracy"]].to_string(index=False))
-    print(f"Best Confidence Model: {conf_meta['best_model_name']}")
+    """Run the full pipeline (load, EDA, split, train, evaluate, save) for confidence."""
+    name, target, directory = "Confidence", TARGET_CONFIDENCE, CONFIDENCE_MODELS_DIR
+    data = load_raw_dataset(target)
+    run_eda(data, target)
+    train, test = save_processed_splits(data, target)
+    results, _ = _run_task(name, train, test, target, directory)
+    # Print a clean, fixed-column comparison table to the console
+    print(f"\n=== {name.upper()} PREDICTION COMPARISON ===")
+    display_cols = [
+        "model",
+        "accuracy",
+        "precision_macro",
+        "recall_macro",
+        "macro_f1",
+        "balanced_accuracy",
+    ]
+    print(results[display_cols].to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
 
 if __name__ == "__main__":

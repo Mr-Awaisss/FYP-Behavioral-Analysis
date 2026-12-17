@@ -150,6 +150,7 @@ class FirestoreStorageService extends BehavioralStorageService {
         .where('owner_uid', isEqualTo: user.uid)
         .get();
     final records = query.docs
+        .where((doc) => doc.data().containsKey("keypress_count"))
         .map((doc) => BehavioralFeatures.fromJson(doc.data()))
         .toList();
     records.sort((a, b) => a.recordedAtUtc.compareTo(b.recordedAtUtc));
@@ -196,7 +197,7 @@ class FirestoreStorageService extends BehavioralStorageService {
 
 /// Local SharedPreferences storage implementation for unit/widget testing.
 class LocalStorageService extends BehavioralStorageService {
-  static const _recordsKey = 'behavioral_records_v1';
+  static const _recordsKey = 'behavioral_records_v2';
   static const _sessionsKey = 'behavioral_sessions_v1';
   static const _answersKey = 'question_responses_v1';
   static const _consentKey = 'research_consent_accepted_v1';

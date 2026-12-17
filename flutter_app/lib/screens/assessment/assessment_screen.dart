@@ -82,10 +82,10 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         content: Text(
           'Saved $totalSaved responses and behavioral feature vectors to Firebase.\n\n'
           'Last question metrics:\n'
-          '• Speed: ${last.typingSpeedWpm} WPM\n'
-          '• Mean Observed IKI: ${last.meanIkiMs} ms\n'
-          '• Pauses (>=1s): ${last.pauseCount1s}\n'
-          '• Backspace Ratio: ${last.backspaceRatio}\n\n'
+          '• Speed: ${last.toMlInputJson()['keypresses_per_minute'] ?? '—'} keys/min\n'
+          '• Mean Observed IKI: ${last.toMlInputJson()['mean_interkey_ms'] ?? '—'} ms\n'
+          '• Pauses (>=1s): ${last.toMlInputJson()['pause_count']}\n'
+          '• Backspace Ratio: ${last.toMlInputJson()['backspace_rate']}\n\n'
           'You can export ML feature CSV/JSON from the Home Dashboard.',
         ),
         actions: [

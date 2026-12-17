@@ -1,4 +1,0 @@
-model,cv_macro_f1,accuracy,precision_macro,recall_macro,macro_f1,weighted_f1,balanced_accuracy,best_params
-Random Forest,0.3973,0.629,0.4486,0.3838,0.3977,0.6102,0.3838,"{'clf__class_weight': 'balanced', 'clf__max_depth': 4, 'clf__min_samples_leaf': 3, 'clf__n_estimators': 100}"
-Balanced Random Forest,0.3943,0.4355,0.3734,0.3224,0.3405,0.4729,0.3224,"{'clf__max_depth': 8, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 100}"
-Neural Network,0.411,0.3871,0.3815,0.3291,0.322,0.4301,0.3291,"{'clf__alpha': 0.01, 'clf__hidden_layer_sizes': (64, 32), 'clf__learning_rate_init': 0.005}"

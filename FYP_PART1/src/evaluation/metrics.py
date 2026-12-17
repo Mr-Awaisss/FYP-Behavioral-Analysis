@@ -12,13 +12,13 @@ from sklearn.metrics import (
     recall_score,
 )
 
-from config import ORDINAL_3CLASS_NAMES
 
 
-def evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, Any]:
+
+def evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray, names: dict) -> dict[str, Any]:
     """Compute all required classification metrics and confusion matrix."""
-    labels = sorted(ORDINAL_3CLASS_NAMES.keys())
-    target_names = [ORDINAL_3CLASS_NAMES[i] for i in labels]
+    labels = sorted(names.keys())
+    target_names = [names[i] for i in labels]
 
     return {
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),

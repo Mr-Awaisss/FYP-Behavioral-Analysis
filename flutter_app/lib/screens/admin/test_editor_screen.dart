@@ -29,7 +29,6 @@ class _TestEditorScreenState extends State<TestEditorScreen> {
 
   static const _suggestedCategories = [
     'Confidence Assessment',
-    'Stress Assessment',
     'Personal Reflection',
     'Decision-Making',
     'Situational Judgment',

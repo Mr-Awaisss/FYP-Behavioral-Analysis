@@ -58,8 +58,8 @@ void main() {
 
       // Duplicate ID + empty text + bad difficulty
       const badCsv = 'question_id,question_text,test_category,difficulty\n'
-          'IQ001,"",stress,InvalidLevel\n'
-          'IQ001,"Duplicate ID",stress,Easy';
+          'IQ001,"",confidence,InvalidLevel\n'
+          'IQ001,"Duplicate ID",confidence,Easy';
       final badRes = importer.parseAndValidate(
         bytes: Uint8List.fromList(utf8.encode(badCsv)),
         extension: 'csv',
@@ -127,7 +127,7 @@ void main() {
         () => admin.createTest(
           title: 'Unauthorized',
           description: 'Desc',
-          category: 'Stress',
+          category: 'Confidence',
           instructions: 'Inst',
           estimatedDurationMinutes: 5,
           questionCount: 1,
@@ -146,9 +146,9 @@ void main() {
       admin.syncUser(adminUser);
 
       final test = await admin.createTest(
-        title: 'Stress Probe',
+        title: 'Confidence Probe',
         description: 'Measures typing under cognitive load',
-        category: 'Stress Assessment',
+        category: 'Confidence Assessment',
         instructions: 'Answer honestly.',
         estimatedDurationMinutes: 5,
         questionCount: 2,
@@ -164,8 +164,8 @@ void main() {
 
       // Import CSV questions & publish
       const csv = 'question_id,question_text,test_category,difficulty\n'
-          '10,"First prompt",stress,Easy\n'
-          '11,"Second prompt",stress,Hard';
+          '10,"First prompt",confidence,Easy\n'
+          '11,"Second prompt",confidence,Hard';
       await admin.previewImport(
         bytes: Uint8List.fromList(utf8.encode(csv)),
         extension: 'csv',
@@ -180,7 +180,7 @@ void main() {
       expect(current.version, 1);
 
       // Editing a published test increments version
-      await admin.updateTest(current.copyWith(title: 'Stress Probe v2'));
+      await admin.updateTest(current.copyWith(title: 'Confidence Probe v2'));
       current = admin.tests.firstWhere((t) => t.testId == test.testId);
       expect(current.version, 2);
 
@@ -257,9 +257,9 @@ void main() {
       final bank = InMemoryTestBankService();
       await bank.createTest(const TestModel(
         testId: 'T_pub',
-        title: 'Published Stress Test',
+        title: 'Published Confidence Test',
         description: 'Visible to users',
-        category: 'Stress',
+        category: 'Confidence',
         instructions: 'Go',
         estimatedDurationMinutes: 5,
         questionCount: 3,
@@ -272,7 +272,7 @@ void main() {
         testId: 'T_draft',
         title: 'Secret Draft Test',
         description: 'Hidden from users',
-        category: 'Stress',
+        category: 'Confidence',
         instructions: 'Go',
         estimatedDurationMinutes: 5,
         questionCount: 3,
@@ -300,7 +300,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Published Stress Test'), findsOneWidget);
+      expect(find.text('Published Confidence Test'), findsOneWidget);
       expect(find.text('Secret Draft Test'), findsNothing);
 
       // Verify AdminDashboardScreen denies access to non-admin

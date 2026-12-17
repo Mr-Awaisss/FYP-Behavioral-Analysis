@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_theme.dart';
 import '../../providers/assessment_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../assessment/test_details_screen.dart';
@@ -106,29 +107,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
 
-              // Welcome Banner
-              Card(
-                color: colors.primaryContainer.withValues(alpha: 0.45),
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Welcome, ${user?.displayName ?? "Participant"}',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+              // Gradient Hero Welcome Banner
+              Container(
+                decoration: BoxDecoration(
+                  gradient: AppTheme.heroGradient,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.primaryIndigo.withValues(alpha: 0.22),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Browse published behavioral assessments below and select a test to begin.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                      child: const Text(
+                        'BEHAVIORAL RESEARCH PORTAL',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Welcome, ${user?.displayName ?? "Participant"}',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Browse published behavioral assessments below and select a test to begin.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.88),
+                          ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 18),
@@ -201,29 +228,77 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF0F172A),
+                                      ),
                                 ),
                               ),
-                              Chip(
-                                label: Text(test.category),
-                                visualDensity: VisualDensity.compact,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryIndigo
+                                      .withValues(alpha: 0.10),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  test.category,
+                                  style: const TextStyle(
+                                    color: AppTheme.primaryIndigo,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           Text(
                             test.description,
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurfaceVariant,
+                                  color: AppTheme.slateMuted,
                                 ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  '${test.questionCount} questions · ~${test.estimatedDurationMinutes} min · ${test.difficulty}',
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                child: Wrap(
+                                  spacing: 12,
+                                  runSpacing: 4,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.help_outline,
+                                            size: 15, color: AppTheme.slateMuted),
+                                        const SizedBox(width: 4),
+                                        Text('${test.questionCount} questions',
+                                            style: Theme.of(context).textTheme.bodySmall),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.timer_outlined,
+                                            size: 15, color: AppTheme.slateMuted),
+                                        const SizedBox(width: 4),
+                                        Text('~${test.estimatedDurationMinutes} min',
+                                            style: Theme.of(context).textTheme.bodySmall),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.speed_outlined,
+                                            size: 15, color: AppTheme.slateMuted),
+                                        const SizedBox(width: 4),
+                                        Text(test.difficulty,
+                                            style: Theme.of(context).textTheme.bodySmall),
+                                      ],
+                                    ),
+                                  ],
                                 ),
                               ),
                               FilledButton.icon(

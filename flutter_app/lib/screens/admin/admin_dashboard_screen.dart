@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../authentication/login_screen.dart';
@@ -107,18 +108,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
 
               // Admin Profile Banner
-              Card(
-                color: colors.primaryContainer.withValues(alpha: 0.45),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: AppTheme.heroGradient,
+                  borderRadius: BorderRadius.circular(18),
+                ),
                 child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                   leading: CircleAvatar(
-                    backgroundColor: colors.primary,
-                    child: Icon(Icons.admin_panel_settings, color: colors.onPrimary),
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    child: const Icon(Icons.admin_panel_settings, color: Colors.white),
                   ),
                   title: Text(
                     auth.user?.displayName ?? 'Administrator',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text('${auth.user?.email ?? ''} · Role: ADMIN'),
+                  subtitle: Text(
+                    '${auth.user?.email ?? ''} · Role: ADMIN',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.88)),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -140,14 +148,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.55,
+                  childAspectRatio: 1.32,
                   children: [
-                    _StatCard(label: 'Total Tests', value: '${stats?.totalTests ?? 0}', icon: Icons.quiz_outlined),
-                    _StatCard(label: 'Published', value: '${stats?.publishedTests ?? 0}', icon: Icons.public_rounded),
-                    _StatCard(label: 'Drafts', value: '${stats?.draftTests ?? 0}', icon: Icons.edit_note_rounded),
-                    _StatCard(label: 'Archived', value: '${stats?.archivedTests ?? 0}', icon: Icons.archive_outlined),
-                    _StatCard(label: 'Total Questions', value: '${stats?.totalQuestions ?? 0}', icon: Icons.help_outline_rounded),
-                    _StatCard(label: 'Total Attempts', value: '${stats?.totalAssessmentAttempts ?? 0}', icon: Icons.people_outline_rounded),
+                    _StatCard(label: 'Total Tests', value: '${stats?.totalTests ?? 0}', icon: Icons.quiz_outlined, accent: AppTheme.primaryIndigo),
+                    _StatCard(label: 'Published', value: '${stats?.publishedTests ?? 0}', icon: Icons.public_rounded, accent: AppTheme.emeraldSuccess),
+                    _StatCard(label: 'Drafts', value: '${stats?.draftTests ?? 0}', icon: Icons.edit_note_rounded, accent: AppTheme.warmAmber),
+                    _StatCard(label: 'Archived', value: '${stats?.archivedTests ?? 0}', icon: Icons.archive_outlined, accent: AppTheme.slateMuted),
+                    _StatCard(label: 'Total Questions', value: '${stats?.totalQuestions ?? 0}', icon: Icons.help_outline_rounded, accent: AppTheme.secondaryTeal),
+                    _StatCard(label: 'Total Attempts', value: '${stats?.totalAssessmentAttempts ?? 0}', icon: Icons.people_outline_rounded, accent: const Color(0xFF7C3AED)),
                   ],
                 ),
               const SizedBox(height: 20),
@@ -204,16 +212,17 @@ class _StatCard extends StatelessWidget {
   final String label;
   final String value;
   final IconData icon;
+  final Color accent;
 
   const _StatCard({
     required this.label,
     required this.value,
     required this.icon,
+    required this.accent,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -221,20 +230,35 @@ class _StatCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(icon, color: colors.primary, size: 22),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, color: accent, size: 20),
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  value,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    value,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                  ),
                 ),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                        color: const Color(0xFF334155),
+                        fontWeight: FontWeight.w600,
                       ),
                 ),
               ],

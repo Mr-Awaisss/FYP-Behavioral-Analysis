@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 
 class SessionProgressIndicator extends StatelessWidget {
   final int currentIndex;
@@ -22,15 +23,24 @@ class SessionProgressIndicator extends StatelessWidget {
             Text(
               'Question ${currentIndex + 1} of $total',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1E293B),
+                    fontWeight: FontWeight.w700,
                   ),
             ),
-            Text(
-              '${(progress * 100).round()}%',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppTheme.secondaryTeal.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${(progress * 100).round()}%',
+                style: const TextStyle(
+                  color: AppTheme.secondaryTeal,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -40,6 +50,8 @@ class SessionProgressIndicator extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 8,
+            backgroundColor: AppTheme.borderSlate,
+            valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryIndigo),
           ),
         ),
       ],
